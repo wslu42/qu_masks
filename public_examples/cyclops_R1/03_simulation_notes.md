@@ -2,19 +2,16 @@
 
 ## 1. 文件目的
 
-本文件整理 `cyclops_R1` 的公開版 simulation notes，重點是如何把幾何與靜電萃取結果轉換成可討論的 coupling model quantities。
+本文件整理 `cyclops_R1` 的 simulation notes，重點是如何把幾何與靜電萃取結果轉換成可討論的 coupling model quantities。
 
-此文件可包含 sanitized workflow、synthetic example、公開模型假設與符號推導。請勿放入未公開元件效能資料、客戶特定目標、專有幾何、confidential model parameters，或任何受 NDA 約束的內容。
+## 2. Simulation scope
 
-## 2. Public simulation scope
-
-| 項目 | 公開範圍 |
+| 項目 | 範圍 |
 |---|---|
 | Simulation type | Q3D / electrostatic extraction / circuit model / EM model / TBD |
-| Geometry assumptions | synthetic 或 public-cleared |
+| Geometry assumptions | TBD |
 | Material assumptions | public-level summary only |
-| Output quantities | \(C_\Sigma\)、\(C_c^{(j)}\)、\(g_r\)、\(J(\omega)\)、\(\Gamma_1\) 等公開或 synthetic 結果 |
-| Private exclusions | proprietary layout、mask-ready data、unpublished performance target |
+| Output quantities | \(C_\Sigma\)、\(C_c^{(j)}\)、\(g_r\)、\(J(\omega)\)、\(\Gamma_1\) |
 
 ## 3. Transmon 基礎估算
 
@@ -34,22 +31,26 @@
 
 ### 3.2 常用近似式
 
-若以 transmon regime 作為初步估算，可使用下列近似式。所有數值應為 synthetic 或已核准公開。
+若以 transmon regime 作為初步估算，可使用下列近似式。
 
 ```math
 E_C=\frac{e^2}{2C_\Sigma}
+\qquad \text{(1)}
 ```
 
 ```math
 \hbar\omega_{01}\approx\sqrt{8E_JE_C}-E_C
+\qquad \text{(2)}
 ```
 
 ```math
 \alpha\approx-\frac{E_C}{\hbar}
+\qquad \text{(3)}
 ```
 
 ```math
 n_{01}\approx\left(\frac{E_J}{32E_C}\right)^{1/4}
+\qquad \text{(4)}
 ```
 
 以上公式適用於初步設計估算；若接近非標準 transmon regime，或 junction / capacitance network 較複雜，應以完整 circuit Hamiltonian diagonalization 或既有 validated model 取代單純近似式。
@@ -68,6 +69,7 @@ g_r=
 \frac{C_c}{C_\Sigma}
 n_{01}
 V_{r,\mathrm{zpf}}
+\qquad \text{(5)}
 ```
 
 所需量：
@@ -96,12 +98,14 @@ g_k=
 \frac{C_c}{C_\Sigma}
 n_{01}
 \sqrt{\frac{\hbar\omega_k}{2cL}}
+\qquad \text{(6)}
 ```
 
-在 continuum limit 下，單一 \(g_k\) 會依賴 normalization convention，因此更穩健的公開設計量通常是：
+在 continuum limit 下，單一 \(g_k\) 會依賴 normalization convention，因此更穩健的設計量通常是：
 
 ```math
 \Gamma_1(\omega_q)=2\pi |g(\omega_q)|^2\rho(\omega_q)
+\qquad \text{(7)}
 ```
 
 或以下 scaling：
@@ -113,6 +117,7 @@ n_{01}
 \left(\frac{C_c}{C_\Sigma}\right)^2
 n_{01}^2
 \omega_q Z_0
+\qquad \text{(8)}
 ```
 
 所需量：
@@ -138,12 +143,14 @@ n_{01}^2
 
 ```math
 g_\mathrm{eff}(\omega)=\sum_j g_j(\omega)e^{ik(\omega)x_j}
+\qquad \text{(9)}
 ```
 
 其中：
 
 ```math
 k(\omega)=\frac{\omega}{v}
+\qquad \text{(10)}
 ```
 
 若每個局部耦合近似正比於 \(C_c^{(j)}\)：
@@ -151,6 +158,7 @@ k(\omega)=\frac{\omega}{v}
 ```math
 g_\mathrm{eff}(\omega)\propto
 \sum_j C_c^{(j)}e^{ik(\omega)x_j}
+\qquad \text{(11)}
 ```
 
 且：
@@ -160,6 +168,7 @@ J(\omega)\propto
 \left|
 \sum_j C_c^{(j)}e^{ik(\omega)x_j}
 \right|^2
+\qquad \text{(12)}
 ```
 
 所需量：
@@ -203,12 +212,12 @@ J(\omega)\propto
 
 ### 5.3 建議輸出格式
 
-可使用下列表格或對應 JSON/YAML 格式記錄公開或 synthetic 的萃取結果。
+可使用下列表格或對應 JSON/YAML 格式記錄萃取結果。
 
-| coupling_point | \(x_j\) | \(C_c^{(j)}\) | \(C_\Sigma\) | extraction_window | public_note |
-|---|---:|---:|---:|---|---|
-| `cp1` | TBD | TBD | TBD | TBD | synthetic / public-cleared |
-| `cp2` | TBD | TBD | TBD | TBD | synthetic / public-cleared |
+| coupling_point | \(x_j\) | \(C_c^{(j)}\) | \(C_\Sigma\) | extraction_window |
+|---|---:|---:|---:|---|
+| `cp1` | TBD | TBD | TBD | TBD |
+| `cp2` | TBD | TBD | TBD | TBD |
 
 ## 6. 建議計算流程
 
@@ -224,14 +233,11 @@ J(\omega)\propto
 8. 若為 discrete resonator，使用 mode-normalized \(V_{r,\mathrm{zpf}}\) 計算 \(g_r\)。
 9. 若為 open feedline，使用 \(Z_0\)、\(v\)、\(c\) 將局部 \(C_c\) 映射到 \(g(\omega)\)、\(J(\omega)\) 或 \(\Gamma_1\)。
 10. 若為 giant atom，加入相位因子 \(e^{ik(\omega)x_j}\)，計算 \(g_\mathrm{eff}(\omega)\) 與 \(J(\omega)\)。
-11. 所有真實 tapeout-sensitive 數值應留在私有通道；公開 repo 僅保留 synthetic 或已核准公開版本。
 
 ## 7. Open simulation questions
 
-- 哪些 simulation results 可以公開？
-- 是否需要建立 synthetic example plots？
-- 是否需要提供 Q3D project setup 的公開截圖或 simplified diagram？
-- 哪些 model assumptions 必須留在私有通道？
-- 是否需要為 `single_mode`、`continuum` 與 `giant_atom` 各準備一組 synthetic reference case？
+- 是否需要建立 example plots？
+- 是否需要提供 Q3D project setup 的截圖或 simplified diagram？
+- 是否需要為 `single_mode`、`continuum` 與 `giant_atom` 各準備一組 reference case？
 
 本文件作為 `03_simulation_notes.md` 使用。
